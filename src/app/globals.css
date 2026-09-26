@@ -1,26 +1,270 @@
 @import "tailwindcss";
 
+/* Dark mode driven by a .dark class on <html> (persisted, no FOUC). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   DESIGN TOKENS — a warm, editorial, notebook palette.
+   Light = warm paper. Dark = deep warm charcoal. Not an inversion.
+--------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #fcfbf8;
+  --bg: #fcfbf8;
+  --card: #ffffff;
+  --fg: #1f1d1a;
+  --ink: #1f1d1a;
+  --muted: #6b6659;
+  --faint: #9a9486;
+  --border: #ece7dc;
+  --border-strong: #dcd5c6;
+  --accent: #3a5bd6;      /* bright ink blue */
+  --accent-soft: rgba(58, 91, 214, 0.1);
+  --accent-2: #b06a3c;    /* subtle ochre / rust */
+  --shadow: 24 20 12;     /* rgb channels for warm shadow */
+
+  --radius-sm: 3px;
+  --radius: 6px;
+  --radius-lg: 12px;
+
+  --step: 1.6;
+
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #1b1c1a;       /* charcoal black — matches the illustration ground */
+  --bg: #1b1c1a;
+  --card: #232420;
+  --fg: #e7e6db;
+  --ink: #e7e6db;
+  --muted: #a5a79c;
+  --faint: #6f7169;
+  --border: #2b2c28;
+  --border-strong: #3b3c36;
+  --accent: #a6c5eb;      /* soft blue */
+  --accent-2: #bcd0ee;    /* lighter blue */
+  --shadow: 0 0 0;
+  --accent-soft: rgba(166, 197, 235, 0.14);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-hand: var(--font-caveat), "Segoe Script", cursive;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-sm: var(--radius-sm);
+  --radius-DEFAULT: var(--radius);
+  --radius-lg: var(--radius-lg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ---------------------------------------------------------------------------
+   BASE
+--------------------------------------------------------------------------- */
+* { border-color: var(--border); }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  font-feature-settings: "kern", "liga", "onum";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Faint paper grain — one tiny inline SVG, no extra request. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.12'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+.dark body { background-blend-mode: soft-light; }
+body { background-blend-mode: multiply; }
+
+::selection { background: var(--accent-soft); color: var(--fg); }
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   TYPOGRAPHY HELPERS
+--------------------------------------------------------------------------- */
+.font-hand { font-family: var(--font-hand); }
+.font-mono { font-family: var(--font-mono); }
+.font-serif { font-family: var(--font-serif); }
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* Hand-drawn underline that grows on hover. */
+.ink-underline {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  transition: background-size 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  padding-bottom: 1px;
+}
+.group:hover .ink-underline,
+.ink-underline:hover { background-size: 100% 1.5px; }
+
+/* Notebook separator — a thin rule with a small ink mark. */
+.notebook-rule {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 12%, var(--border-strong) 88%, transparent);
+  position: relative;
+}
+.notebook-rule::after {
+  content: "✳";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg);
+  color: var(--accent-2);
+  font-size: 0.7rem;
+  padding: 0 0.6rem;
+}
+
+/* ---------------------------------------------------------------------------
+   PROSE — the reading experience
+--------------------------------------------------------------------------- */
+.prose { color: var(--fg); font-size: 1.1875rem; line-height: 1.78; }
+.prose > * + * { margin-top: 1.55rem; }
+.prose p { text-wrap: pretty; }
+.prose h2 {
+  font-size: 1.7rem; line-height: 1.2; font-weight: 500; margin-top: 3rem;
+  letter-spacing: -0.01em;
+}
+.prose h3 { font-size: 1.32rem; font-weight: 600; margin-top: 2.4rem; }
+.prose h2 + *, .prose h3 + * { margin-top: 1rem; }
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: text-decoration-color 0.2s ease;
+}
+.prose a:hover { text-decoration-color: var(--accent); }
+.prose strong { font-weight: 600; }
+.prose em { font-style: italic; }
+.prose blockquote {
+  border-left: 2px solid var(--accent-2);
+  padding-left: 1.15rem;
+  margin-left: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+.prose ul, .prose ol { padding-left: 1.3rem; }
+.prose li { margin-top: 0.4rem; }
+.prose ul { list-style: none; }
+.prose ul > li { position: relative; }
+.prose ul > li::before {
+  content: "—"; position: absolute; left: -1.3rem; color: var(--accent-2);
+}
+.prose ol { list-style: decimal; }
+.prose ol > li::marker { color: var(--faint); font-family: var(--font-mono); font-size: 0.85em; }
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--accent-soft);
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+}
+.prose pre {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+}
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose hr { margin: 2.6rem 0; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------------------------------------------------------------------------
+   JOURNAL READING COLUMN
+   Text keeps a comfortable measure; photographs breathe wider.
+--------------------------------------------------------------------------- */
+.reading > :where(p, h2, h3, h4, blockquote, ul, ol, pre) {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.reading > figure { margin-top: 2.4rem; margin-bottom: 2.4rem; }
+.reading::after { content: ""; display: block; clear: both; }
+
+/* Drop cap on the opening paragraph — a small editorial flourish. */
+.reading > p:first-of-type::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.1rem;
+  line-height: 0.8;
+  float: left;
+  padding: 0.35rem 0.6rem 0 0;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------
+   ENTRANCE ANIMATIONS (CSS-only, JS-optional, reduced-motion aware)
+   A gentle fade-and-rise on load. `animation-fill-mode: both` guarantees the
+   element always settles visible, so content is never lost — even without JS.
+--------------------------------------------------------------------------- */
+.reveal {
+  animation: pageEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-enter { animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .page-enter { animation: none !important; }
 }
