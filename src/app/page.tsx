@@ -1,69 +1,82 @@
-import Image from "next/image";
+import Link from "next/link";
+import { getAllPosts, getFeaturedPost } from "@/lib/content";
+import { site } from "@/lib/site";
+import { pad } from "@/lib/utils";
+import { FeaturedNote } from "@/components/writing/featured-note";
+import { WritingArchive } from "@/components/writing/writing-archive";
+import { PageTransition } from "@/components/ui/page-transition";
+import { Reveal } from "@/components/ui/reveal";
+import { DailyThought } from "@/components/daily-thought";
+import { HeroCharacter } from "@/components/hero-character";
 
 export default function Home() {
+  const posts = getAllPosts();
+  const featured = getFeaturedPost();
+  const total = posts.length;
+  const rest = posts.filter((p) => p.slug !== featured?.slug);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <PageTransition>
+      {/* Hero */}
+      <section className="pb-14 pt-2 sm:pt-4">
+        <div className="grid items-center gap-y-8 sm:grid-cols-[1fr_auto] sm:gap-x-10">
+          <div>
+            <h1 className="font-hand text-[3rem] leading-[1.02] text-fg sm:text-[3.6rem]">
+              hi, i&apos;m {site.name.toLowerCase()}.
+            </h1>
+            <p className="mt-4 max-w-md font-hand text-2xl leading-snug text-muted sm:text-[1.7rem]">
+              i build ai systems and small developer tools — and i write
+              down what happens along the way.
+            </p>
+          </div>
+          <HeroCharacter />
+        </div>
+
+        <DailyThought />
+      </section>
+
+      <hr className="notebook-rule" />
+
+      {/* Writing */}
+      <section id="writing" className="scroll-mt-24 py-14">
+        <div className="mb-6 flex items-end justify-between">
+          <h2 className="font-hand text-3xl text-fg">writing</h2>
+          <span className="meta text-faint">notes / {pad(total, 2)}</span>
+        </div>
+
+        {featured && (
+          <Reveal>
+            <FeaturedNote post={featured} />
+          </Reveal>
+        )}
+
+        {rest.length > 0 && (
+          <div className="mt-14">
+            <WritingArchive posts={rest} />
+          </div>
+        )}
+
+        <Link
+          href="/writing"
+          className="group mt-10 inline-flex items-center gap-2 font-hand text-xl text-accent"
+        >
+          <span className="ink-underline">browse the notebook</span>
+          <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+        </Link>
+      </section>
+
+      <hr className="notebook-rule" />
+
+      {/* About — inline, no separate page */}
+      <section id="about" className="scroll-mt-24 py-14">
+        <div className="grid gap-x-8 gap-y-2 sm:grid-cols-[7rem_1fr]">
+          <h2 className="font-hand text-2xl text-accent">about</h2>
+          <p className="max-w-xl font-hand text-2xl leading-snug text-muted">
+            technical notes live here alongside the rest of life: things i try,
+            questions i have, and experiences i want to remember.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+    </PageTransition>
   );
 }
