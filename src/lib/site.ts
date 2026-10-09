@@ -5,10 +5,10 @@
 export const site = {
   name: "Henil",
   wordmark: "cool shit",
-  title: "cool shit — a personal corner of the internet",
-  tagline: "notes on building, learning & the space between",
+  title: "cool shit — notes on tech & life",
+  tagline: "notes on tech & life",
   description:
-    "Henil's personal internet space — a developer's notebook on AI systems, tooling, experiments, and small moments worth remembering.",
+    "notes on technology, life, and things learned along the way.",
   author: "Henil",
   role: "AI Systems Builder · CS student",
   // Set NEXT_PUBLIC_SITE_URL in the environment for production.
