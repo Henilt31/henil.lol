@@ -25,8 +25,8 @@ export default function Home() {
               hi, i&apos;m {site.name.toLowerCase()}.
             </h1>
             <p className="mt-4 max-w-md font-hand text-2xl leading-snug text-muted sm:text-[1.7rem]">
-              i build ai systems and small developer tools — and i write
-              down what happens along the way.
+              i write about technology, life, and things i learn along the
+              way.
             </p>
           </div>
           <HeroCharacter />
@@ -72,8 +72,8 @@ export default function Home() {
         <div className="grid gap-x-8 gap-y-2 sm:grid-cols-[7rem_1fr]">
           <h2 className="font-hand text-2xl text-accent">about</h2>
           <p className="max-w-xl font-hand text-2xl leading-snug text-muted">
-            technical notes live here alongside the rest of life: things i try,
-            questions i have, and experiences i want to remember.
+            technical notes live here alongside the rest of life: things i
+            build, questions i have, and experiences i want to remember.
           </p>
         </div>
       </section>
