@@ -22,6 +22,7 @@ export const site = {
   nav: [
     { href: "/writing", label: "writing" },
     { href: "/scratchpad", label: "scratchpad" },
+    { href: "/#about", label: "about" },
   ],
 } as const;
 
