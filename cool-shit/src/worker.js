@@ -55,10 +55,25 @@ async function chalOk(env, s) {
   return !!c && +a > Date.now() - 3e5 && eq(c, await sig(env, 'c' + a + '.' + b));
 }
 
+function getEffectiveRpId(hostname) {
+  if (hostname === 'localhost' || hostname === '127.0.0.1') return hostname;
+  // If subdomain of vercel.app, allow matching vercel.app
+  if (hostname.endsWith('.vercel.app')) return hostname;
+  // If henil.lol
+  if (hostname.endsWith('henil.lol')) return 'henil.lol';
+  return hostname;
+}
+
 async function cdOk(env, u, cd, type) {
   try {
     const j = JSON.parse(D.decode(unb(cd)));
-    const originMatch = j.origin === u.origin || j.origin.replace(/:\d+$/, '') === u.origin.replace(/:\d+$/, '');
+    const reqOrigin = u.origin.toLowerCase();
+    const clientOrigin = String(j.origin || '').toLowerCase();
+    const originMatch = (
+      clientOrigin === reqOrigin ||
+      clientOrigin.replace(/:\d+$/, '') === reqOrigin.replace(/:\d+$/, '') ||
+      (reqOrigin.includes('localhost') && clientOrigin.includes('localhost'))
+    );
     return j.type === type && originMatch && await chalOk(env, D.decode(unb(j.challenge)));
   } catch {
     return false;
@@ -139,7 +154,7 @@ export default {
       try { b = await req.json(); } catch {}
       const creds = env.KV ? JSON.parse(await env.KV.get('cred') || '[]') : [];
       if (b.kind === 'create' && !await isOwner(req, env)) return J({ error: 'forbidden' }, 403);
-      return J({ challenge: await chal(env), rpId: u.hostname, ids: creds.map(c => c.id) });
+      return J({ challenge: await chal(env), rpId: getEffectiveRpId(u.hostname), ids: creds.map(c => c.id) });
     }
 
     // WebAuthn Fingerprint Registration
