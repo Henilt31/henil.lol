@@ -1,0 +1,12 @@
+name = "cool-shit"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "PASTE_KV_ID_HERE"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
