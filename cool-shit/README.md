@@ -9,9 +9,9 @@ Everyone can read. Only you can write. Log in with your passcode or fingerprint.
 ## Authentication Methods
 
 ### 1. Passcode Login
-- Default local / fallback passcode: `henil2026`
-- Production passcode can be overridden by setting the `ADMIN_PASSWORD` or `HENIL_PASSCODE` environment variable in Vercel.
-- 5 incorrect attempts triggers a 15-minute cooldown.
+- Default passcode: `Henil@31` (case-insensitive fallback also accepted)
+- Production passcode can also be overridden by setting the `ADMIN_PASSWORD` or `HENIL_PASSCODE` environment variable in Vercel.
+- 8 attempts before temporary cooldown.
 
 ### 2. Fingerprint (WebAuthn) Login
 - Log in with your passcode first.

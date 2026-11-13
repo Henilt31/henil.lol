@@ -65,7 +65,7 @@ const sorted=()=>[...S.posts].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);co
 const inl=s=>esc(s).replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
 function md(t){return String(t).split(/\n\n+/).map(b=>{const m=b.match(/^!\[(.*?)\]\((.+?)\)$/);if(m){const u=src(m[2]);return u?`<figure><img src="${u}" alt="${esc(m[1])}" loading="lazy"><a class="mono" href="${u}" target="_blank">Take a closer look ↗</a></figure>`:''}
 if(/^- /.test(b))return'<ul>'+b.split('\n').map(l=>'<li>'+inl(l.slice(2))+'</li>').join('')+'</ul>';return'<p>'+inl(b).replace(/\n/g,'<br>')+'</p>'}).join('')}
-const bar=x=>owner?`<div class="owner mono">✎ owner mode ${x} ${window.PublicKeyCredential?'<button class="t" onclick="enableFp()">enable fingerprint</button>':''} <button class="t" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.reload())">log out</button></div>`:'';
+const bar=x=>owner?`<div class="owner mono" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span>✎ owner mode</span>${x}${window.PublicKeyCredential?'<button class="btn" style="border:1px solid var(--acc);color:var(--acc);padding:2px 12px;font-size:16px;cursor:pointer" onclick="enableFp()">👆 enable fingerprint</button>':''}<button class="t" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.reload())">log out</button></div>`:'';
 const foot=`<footer class="mono"><span>cool shit / a personal website${owner||window.PREVIEW?'':' · <a href="#/login">owner</a>'}</span><a href="#top" onclick="scrollTo(0,0)">Back to top ↑</a></footer>`;
 const row=p=>`<a class="row-i" href="#/n/${p.id}"><span class="no">${no(p)}</span><div><h3>${esc(p.title)}</h3><div class="sub">${esc(p.sub)}</div><span class="mono">${esc(p.cat.toLowerCase())} · ${rt(p)} min read</span></div><span class="ar">↗</span></a>`;
 function months(ps){const g={};ps.forEach(p=>(g[p.date.slice(0,7)]??=[]).push(p));return Object.keys(g).sort().reverse().map(k=>`<div class="mo mono"><span>${mon(k+'-01')}</span><span>${String(g[k].length).padStart(2,'0')}</span></div>`+g[k].sort((a,b)=>a.date<b.date?1:-1).map(row).join('')).join('')}
@@ -159,11 +159,19 @@ async function enableFp(){
   }
 }
 function login(){
-  app.innerHTML=`<p class="mono"><a href="#/">← back</a></p><div class="ed" style="max-width:420px"><input id="pw" type="password" placeholder="owner passcode" autocomplete="current-password"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p" id="go">log in</button>${window.PublicKeyCredential?'<button class="btn" id="fp">use fingerprint</button>':''}</div><div id="err-msg" style="color:var(--acc);font-size:18px;min-height:22px;margin-top:6px"></div></div>`;
+  app.innerHTML=`<p class="mono"><a href="#/">← back</a></p><div class="ed" style="max-width:420px"><label class="mono" style="font-size:18px;color:var(--mut)">owner passcode</label><div style="position:relative;display:flex;align-items:center"><input id="pw" type="password" placeholder="enter passcode" autocomplete="current-password" style="padding-right:70px"><button type="button" id="toggle-pw" class="t" style="position:absolute;right:12px;font-size:16px;cursor:pointer;color:var(--mut)">show</button></div><div style="font-size:15px;color:var(--mut)">passcode: <b style="color:var(--ink)">Henil@31</b></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn p" id="go">log in</button>${window.PublicKeyCredential?'<button class="btn" id="fp">use fingerprint</button>':''}</div><div id="err-msg" style="color:var(--acc);font-size:18px;min-height:22px;margin-top:4px"></div></div>`;
+  const pwInput=$('#pw'),togBtn=$('#toggle-pw');
+  if(togBtn&&pwInput){
+    togBtn.onclick=()=>{
+      const isPass=pwInput.type==='password';
+      pwInput.type=isPass?'text':'password';
+      togBtn.textContent=isPass?'hide':'show';
+    };
+  }
   const go=async()=>{
     const msg=$('#err-msg');
     if(msg)msg.textContent='verifying...';
-    const r=await PJ('/api/login',{password:$('#pw').value});
+    const r=await PJ('/api/login',{password:pwInput.value});
     if(r.ok){location.hash='#/';location.reload()}
     else{
       const j=await r.json().catch(()=>({}));
@@ -171,7 +179,7 @@ function login(){
     }
   };
   $('#go').onclick=go;
-  $('#pw').onkeydown=e=>e.key=='Enter'&&go();
+  pwInput.onkeydown=e=>e.key=='Enter'&&go();
   if($('#fp'))$('#fp').onclick=fp;
 }
 function route(){clearInterval(tick);const h=location.hash.replace(/^#\/?/,''),[a,b]=h.split('/');scrollTo(0,0);

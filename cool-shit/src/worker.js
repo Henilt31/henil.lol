@@ -8,7 +8,7 @@ const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, 
 const unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
 function getAdminPassword(env) {
-  return env.ADMIN_PASSWORD || env.HENIL_PASSCODE || 'henil2026';
+  return env.ADMIN_PASSWORD || env.HENIL_PASSCODE || 'Henil@31';
 }
 
 function getSessionSecret(env) {

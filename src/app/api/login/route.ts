@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAdminPassword, safeCompare, createSessionCookie } from "@/lib/journal-auth";
+import { isPasswordValid, createSessionCookie } from "@/lib/journal-auth";
 
 const attempts = new Map<string, { count: number; lockedUntil: number }>();
 
@@ -19,17 +19,16 @@ export async function POST(req: Request) {
 
     const body = await req.json().catch(() => ({}));
     const password = String(body.password || "");
-    const expected = getAdminPassword();
 
-    if (safeCompare(password, expected)) {
+    if (isPasswordValid(password)) {
       attempts.delete(ip);
-      const res = NextResponse.json({ ok: 1 });
+      const res = NextResponse.json({ ok: 1, message: "Welcome Henil!" });
       res.headers.set("set-cookie", createSessionCookie());
       return res;
     }
 
     record.count += 1;
-    if (record.count >= 5) {
+    if (record.count >= 8) {
       record.lockedUntil = now + 15 * 60 * 1000;
       attempts.set(ip, record);
       return NextResponse.json(
@@ -39,7 +38,7 @@ export async function POST(req: Request) {
     }
 
     attempts.set(ip, record);
-    const remaining = 5 - record.count;
+    const remaining = Math.max(1, 8 - record.count);
     return NextResponse.json(
       {
         error: `Incorrect passcode. (${remaining} attempt${remaining === 1 ? "" : "s"} left)`,
