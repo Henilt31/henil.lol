@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-/** A quiet, two-part footer: the wordmark on the left, rss + back-to-top on the right. */
+/** A quiet, two-part footer: the wordmark on the left, rss + journal + back-to-top on the right. */
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border/70 py-8">
@@ -10,6 +10,9 @@ export function SiteFooter() {
           {site.wordmark} <span className="text-faint">/ a personal website</span>
         </p>
         <nav aria-label="Footer" className="flex items-center gap-6 font-hand text-lg">
+          <Link href="/cool-shit" className="text-muted transition-colors hover:text-accent">
+            journal
+          </Link>
           <Link href="/rss.xml" className="text-muted transition-colors hover:text-accent">
             rss
           </Link>
