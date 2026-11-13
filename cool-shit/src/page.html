@@ -94,9 +94,86 @@ if(id)$('#dl').onclick=()=>{if(confirm('delete this note?')){S.posts=S.posts.fil
 function settings(){if(!owner)return app.innerHTML='<p class="empty">only the owner can edit.</p>';app.innerHTML=`<p class="mono"><a href="#/">← cancel</a></p><div class="ed"><input id="s1" value="${esc(S.hero)}"><input id="s2" value="${esc(S.line)}"><input id="s3" value="${esc(S.glad)}"><textarea id="s4" style="min-height:90px">${esc(S.about)}</textarea><textarea id="s5" style="min-height:120px" placeholder="one thought per line">${esc(S.thoughts.join('\n'))}</textarea><button class="btn p" id="sv">publish</button></div>`;$('#sv').onclick=()=>{S.hero=$('#s1').value;S.line=$('#s2').value;S.glad=$('#s3').value;S.about=$('#s4').value;S.thoughts=$('#s5').value.split('\n').map(x=>x.trim()).filter(Boolean);save('#/')}}
 async function save(h){try{const r=await fetch('/api/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(S)});if(!r.ok)throw new Error(r.status);if(h&&h!==location.hash)location.hash=h;else route()}catch(e){alert('Could not save: '+e.message)}}
 const B=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),UB=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),PJ=(u,o)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o||{})});
-async function fp(){try{const o=await(await PJ('/api/webauthn/options',{kind:'get'})).json();if(!o.ids||!o.ids.length)return alert('fingerprint is not set up yet. log in with your passcode, then tap "enable fingerprint".');const a=await navigator.credentials.get({publicKey:{challenge:new TextEncoder().encode(o.challenge),rpId:o.rpId,allowCredentials:o.ids.map(id=>({type:'public-key',id:UB(id)})),userVerification:'required',timeout:60000}}),r=a.response,x=await PJ('/api/webauthn/login',{id:a.id,clientDataJSON:B(r.clientDataJSON),authenticatorData:B(r.authenticatorData),signature:B(r.signature)});if(x.ok){location.hash='#/';location.reload()}else alert('fingerprint did not match')}catch(e){alert('fingerprint cancelled or not supported on this device')}}
-async function enableFp(){try{const o=await(await PJ('/api/webauthn/options',{kind:'create'})).json(),c=await navigator.credentials.create({publicKey:{challenge:new TextEncoder().encode(o.challenge),rp:{name:'cool shit',id:o.rpId},user:{id:new TextEncoder().encode('owner'),name:'owner',displayName:'owner'},pubKeyCredParams:[{type:'public-key',alg:-7}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},attestation:'none',timeout:60000}}),r=c.response,x=await PJ('/api/webauthn/register',{id:c.id,clientDataJSON:B(r.clientDataJSON),pk:B(r.getPublicKey()),alg:r.getPublicKeyAlgorithm()});alert(x.ok?'fingerprint enabled on this device':'could not save fingerprint')}catch(e){alert('fingerprint setup cancelled or not supported')}}
-function login(){app.innerHTML=`<p class="mono"><a href="#/">← back</a></p><div class="ed" style="max-width:420px"><input id="pw" type="password" placeholder="passcode" autocomplete="current-password"><button class="btn p" id="go">log in</button>${window.PublicKeyCredential?'<button class="btn" id="fp">use fingerprint</button>':''}</div>`;const go=async()=>{const r=await PJ('/api/login',{password:$('#pw').value});if(r.ok){location.hash='#/';location.reload()}else{const j=await r.json().catch(()=>({}));alert(j.error||'wrong passcode')}};$('#go').onclick=go;$('#pw').onkeydown=e=>e.key=='Enter'&&go();if($('#fp'))$('#fp').onclick=fp}
+async function fp(){
+  const msg=$('#err-msg');
+  if(msg)msg.textContent='';
+  try{
+    const o=await(await PJ('/api/webauthn/options',{kind:'get'})).json();
+    if(!o.ids||!o.ids.length){
+      if(msg)msg.textContent='Fingerprint not set up yet. Log in with passcode first, then enable fingerprint.';
+      else alert('Fingerprint not set up yet. Log in with passcode first, then enable fingerprint.');
+      return;
+    }
+    const a=await navigator.credentials.get({
+      publicKey:{
+        challenge:new TextEncoder().encode(o.challenge),
+        rpId:o.rpId||location.hostname,
+        allowCredentials:o.ids.map(id=>({type:'public-key',id:UB(id)})),
+        userVerification:'preferred',
+        timeout:60000
+      }
+    });
+    if(!a)return;
+    const r=a.response;
+    const x=await PJ('/api/webauthn/login',{
+      id:a.id,
+      clientDataJSON:B(r.clientDataJSON),
+      authenticatorData:B(r.authenticatorData),
+      signature:B(r.signature)
+    });
+    if(x.ok){location.hash='#/';location.reload()}
+    else{
+      const j=await x.json().catch(()=>({}));
+      const err=j.error||'Fingerprint did not match';
+      if(msg)msg.textContent=err;else alert(err);
+    }
+  }catch(e){
+    if(e.name!=='NotAllowedError'){
+      const err='Fingerprint error: '+(e.message||'device not supported');
+      if(msg)msg.textContent=err;else alert(err);
+    }
+  }
+}
+async function enableFp(){
+  try{
+    const o=await(await PJ('/api/webauthn/options',{kind:'create'})).json();
+    const c=await navigator.credentials.create({
+      publicKey:{
+        challenge:new TextEncoder().encode(o.challenge),
+        rp:{name:'cool shit',id:o.rpId||location.hostname},
+        user:{id:new TextEncoder().encode('owner'),name:'owner',displayName:'Henil'},
+        pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+        authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'preferred',residentKey:'preferred'},
+        attestation:'none',
+        timeout:60000
+      }
+    });
+    if(!c)return;
+    const r=c.response;
+    const pkStr=typeof r.getPublicKey==='function'?B(r.getPublicKey()):B(r.attestationObject);
+    const alg=typeof r.getPublicKeyAlgorithm==='function'?r.getPublicKeyAlgorithm():-7;
+    const x=await PJ('/api/webauthn/register',{id:c.id,clientDataJSON:B(r.clientDataJSON),pk:pkStr,alg:alg});
+    alert(x.ok?'Fingerprint successfully enabled for this device!':'Could not register fingerprint');
+  }catch(e){
+    if(e.name!=='NotAllowedError')alert('Fingerprint setup: '+(e.message||'cancelled'));
+  }
+}
+function login(){
+  app.innerHTML=`<p class="mono"><a href="#/">← back</a></p><div class="ed" style="max-width:420px"><input id="pw" type="password" placeholder="owner passcode" autocomplete="current-password"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn p" id="go">log in</button>${window.PublicKeyCredential?'<button class="btn" id="fp">use fingerprint</button>':''}</div><div id="err-msg" style="color:var(--acc);font-size:18px;min-height:22px;margin-top:6px"></div></div>`;
+  const go=async()=>{
+    const msg=$('#err-msg');
+    if(msg)msg.textContent='verifying...';
+    const r=await PJ('/api/login',{password:$('#pw').value});
+    if(r.ok){location.hash='#/';location.reload()}
+    else{
+      const j=await r.json().catch(()=>({}));
+      if(msg)msg.textContent=j.error||'Incorrect passcode';
+    }
+  };
+  $('#go').onclick=go;
+  $('#pw').onkeydown=e=>e.key=='Enter'&&go();
+  if($('#fp'))$('#fp').onclick=fp;
+}
 function route(){clearInterval(tick);const h=location.hash.replace(/^#\/?/,''),[a,b]=h.split('/');scrollTo(0,0);
 ({'':home,login,writing:archive,scratchpad:scratch,n:()=>post(b),new:()=>edit(),edit:()=>edit(b),settings,about:()=>{home();setTimeout(()=>$('#about')?.scrollIntoView(),0)}}[a]||home)()}
 addEventListener('hashchange',route);route();
