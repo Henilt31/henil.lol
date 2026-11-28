@@ -62,9 +62,9 @@ export function getSlugs(): string[] {
     .map((f) => f.replace(/\.mdx$/, ""));
 }
 
-/** All published posts, newest first. Set INCLUDE_DRAFTS=1 to include drafts. */
-export function getAllPosts(): PostMeta[] {
-  const includeDrafts = process.env.INCLUDE_DRAFTS === "1";
+/** Published posts, newest first. Pass `{ includeDrafts: true }` for the owner room. */
+export function getAllPosts(opts?: { includeDrafts?: boolean }): PostMeta[] {
+  const includeDrafts = opts?.includeDrafts ?? process.env.INCLUDE_DRAFTS === "1";
   return getSlugs()
     .map((slug) => {
       const raw = readRaw(slug);
