@@ -64,6 +64,13 @@ const themeScript = `
   var s = localStorage.getItem('theme');
   var m = window.matchMedia('(prefers-color-scheme: dark)').matches;
   if (s === 'dark' || (!s && m)) document.documentElement.classList.add('dark');
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (!t.closest('[data-theme-toggle]')) return;
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (err) {}
+  });
 }catch(e){}})();
 `;
 
