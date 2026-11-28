@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { currentOwner } from "@/lib/owner-session";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const owner = await currentOwner();
   return (
     <header className="mb-12 pt-7 sm:pt-9">
       <div className="flex items-center justify-between">
@@ -30,6 +32,14 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          {owner && (
+            <Link
+              href="/write"
+              className="ink-underline font-hand text-xl leading-none text-accent"
+            >
+              write
+            </Link>
+          )}
           <span aria-hidden className="h-4 w-px bg-border-strong" />
           <ThemeToggle />
         </nav>

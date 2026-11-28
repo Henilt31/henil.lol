@@ -8,11 +8,11 @@ const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, 
 const unb = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
 function getAdminPassword(env) {
-  return env.ADMIN_PASSWORD || env.HENIL_PASSCODE || 'Henil@31';
+  return env.ADMIN_PASSWORD || env.HENIL_PASSCODE || "";
 }
 
 function getSessionSecret(env) {
-  return env.SESSION_SECRET || env.ADMIN_PASSWORD || 'henil-journal-secret-2026';
+  return env.SESSION_SECRET || "";
 }
 
 async function sig(env, m) {
@@ -132,7 +132,7 @@ export default {
       try { b = await req.json(); } catch {}
       const targetPass = getAdminPassword(env);
 
-      if (b.password && eq(await sig(env, 'p' + b.password), await sig(env, 'p' + targetPass))) {
+      if (targetPass && b.password && eq(await sig(env, 'p' + b.password), await sig(env, 'p' + targetPass))) {
         if (env.KV) await env.KV.delete(ip);
         return session(env);
       }

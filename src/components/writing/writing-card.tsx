@@ -3,11 +3,12 @@ import type { PostMeta } from "@/lib/content";
 import { pad } from "@/lib/utils";
 
 /** A single archive entry — number, title, subtitle, meta, and a nudging arrow. */
-export function WritingCard({ post, index }: { post: PostMeta; index: number }) {
+export function WritingCard({ post, index, owner = false }: { post: PostMeta; index: number; owner?: boolean }) {
   return (
+    <div className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-1 border-b border-border/60 py-4">
     <Link
       href={`/writing/${post.slug}`}
-      className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-1 border-b border-border/60 py-4 transition-colors hover:border-border-strong"
+      className="contents"
     >
       <span className="meta pt-1 text-faint tabular-nums">{pad(index)}</span>
       <span className="min-w-0">
@@ -28,5 +29,11 @@ export function WritingCard({ post, index }: { post: PostMeta; index: number }) 
         ↗
       </span>
     </Link>
+    {owner && (
+      <Link href={`/write?note=${post.slug}`} className="col-start-2 pb-1 font-hand text-xl text-accent">
+        edit
+      </Link>
+    )}
+    </div>
   );
 }

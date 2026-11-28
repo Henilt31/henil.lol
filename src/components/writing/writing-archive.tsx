@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/reveal";
  * Renders the chronological archive grouped by month.
  * `posts` should be newest-first; sequence numbers are assigned oldest = 001.
  */
-export function WritingArchive({ posts }: { posts: PostMeta[] }) {
+export function WritingArchive({ posts, owner = false }: { posts: PostMeta[]; owner?: boolean }) {
   const total = posts.length;
   // slug -> global sequence number (oldest is 001)
   const seq = new Map<string, number>();
@@ -31,7 +31,7 @@ export function WritingArchive({ posts }: { posts: PostMeta[] }) {
               {ordered.map((post, i) => (
                 <li key={post.slug}>
                   <Reveal delay={i * 0.03}>
-                    <WritingCard post={post} index={seq.get(post.slug)!} />
+                    <WritingCard post={post} index={seq.get(post.slug)!} owner={owner} />
                   </Reveal>
                 </li>
               ))}

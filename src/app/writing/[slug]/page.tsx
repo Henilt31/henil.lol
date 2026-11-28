@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { getPostBySlug, getSlugs } from "@/lib/content";
+import { getAllPosts, getPostBySlug } from "@/lib/content";
 import { site } from "@/lib/site";
 import { formatDate } from "@/lib/utils";
 import { Mdx } from "@/components/mdx";
 import { Tag } from "@/components/ui/tag";
 import { BackLink } from "@/components/ui/back-link";
+import { OwnerTools } from "@/components/owner/owner-tools";
 import { ReadingProgress } from "@/components/ui/reading-progress";
 import { PageTransition } from "@/components/ui/page-transition";
 import { blurMap } from "@/lib/blur-map";
 
 export function generateStaticParams() {
-  return getSlugs().map((slug) => ({ slug }));
+  return getAllPosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({
@@ -22,7 +23,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  if (!post) return {};
+  if (!post || post.draft) return {};
   const url = `${site.url}/writing/${post.slug}`;
   return {
     title: post.title,
@@ -44,7 +45,7 @@ export async function generateMetadata({
 export default async function JournalPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  if (!post) notFound();
+  if (!post || post.draft) notFound();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -68,6 +69,7 @@ export default async function JournalPage({ params }: { params: Promise<{ slug: 
       />
 
       <article className="pt-4">
+        <OwnerTools slug={post.slug} />
         <header className="mb-8">
           {post.demo && (
             <span className="label mb-4 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-faint">

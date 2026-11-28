@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { getAllPosts, getFeaturedPost } from "@/lib/content";
+import { currentOwner } from "@/lib/owner-session";
 import { site } from "@/lib/site";
 import { pad } from "@/lib/utils";
 import { FeaturedNote } from "@/components/writing/featured-note";
 import { WritingArchive } from "@/components/writing/writing-archive";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Reveal } from "@/components/ui/reveal";
+import { OwnerTools } from "@/components/owner/owner-tools";
 import { DailyThought } from "@/components/daily-thought";
 import { HeroCharacter } from "@/components/hero-character";
 
-export default function Home() {
-  const posts = getAllPosts();
-  const featured = getFeaturedPost();
+export default async function Home() {
+  const owner = await currentOwner();
+  const posts = getAllPosts({ includeDrafts: owner });
+  const featured = owner ? (posts.find((post) => post.featured) ?? posts[0] ?? null) : getFeaturedPost();
   const total = posts.length;
   const rest = posts.filter((p) => p.slug !== featured?.slug);
 
@@ -43,16 +46,22 @@ export default function Home() {
           <h2 className="font-hand text-3xl text-fg">writing</h2>
           <span className="meta text-faint">notes / {pad(total, 2)}</span>
         </div>
+        <OwnerTools />
 
         {featured && (
           <Reveal>
             <FeaturedNote post={featured} />
+            {owner && (
+              <Link href={`/write?note=${featured.slug}`} className="mt-3 inline-block font-hand text-xl text-accent">
+                edit
+              </Link>
+            )}
           </Reveal>
         )}
 
         {rest.length > 0 && (
           <div className="mt-14">
-            <WritingArchive posts={rest} />
+            <WritingArchive posts={rest} owner={owner} />
           </div>
         )}
 

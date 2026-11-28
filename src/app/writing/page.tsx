@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { getAllPosts, getFeaturedPost } from "@/lib/content";
+import Link from "next/link";
+import { getAllPosts } from "@/lib/content";
+import { currentOwner } from "@/lib/owner-session";
 import { pad } from "@/lib/utils";
 import { FeaturedNote } from "@/components/writing/featured-note";
 import { WritingArchive } from "@/components/writing/writing-archive";
+import { OwnerTools } from "@/components/owner/owner-tools";
 import { PageTransition } from "@/components/ui/page-transition";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -12,9 +15,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/writing" },
 };
 
-export default function WritingPage() {
-  const posts = getAllPosts();
-  const featured = getFeaturedPost();
+export default async function WritingPage() {
+  const owner = await currentOwner();
+  const posts = getAllPosts({ includeDrafts: owner });
+  const featured = posts.find((post) => post.featured) ?? posts[0] ?? null;
   const rest = posts.filter((p) => p.slug !== featured?.slug);
 
   return (
@@ -28,6 +32,7 @@ export default function WritingPage() {
         </div>
         <span className="meta shrink-0 text-faint">notes / {pad(posts.length, 2)}</span>
       </header>
+      <OwnerTools />
 
       {posts.length === 0 ? (
         <EmptyArchive />
@@ -37,10 +42,15 @@ export default function WritingPage() {
             <Reveal>
               <div className="mb-14">
                 <FeaturedNote post={featured} />
+                {owner && (
+                  <Link href={`/write?note=${featured.slug}`} className="mt-3 inline-block font-hand text-xl text-accent">
+                    edit
+                  </Link>
+                )}
               </div>
             </Reveal>
           )}
-          {rest.length > 0 && <WritingArchive posts={rest} />}
+          {rest.length > 0 && <WritingArchive posts={rest} owner={owner} />}
         </>
       )}
     </PageTransition>

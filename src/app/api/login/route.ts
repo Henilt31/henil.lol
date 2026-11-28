@@ -22,30 +22,21 @@ export async function POST(req: Request) {
 
     if (isPasswordValid(password)) {
       attempts.delete(ip);
-      const res = NextResponse.json({ ok: 1, message: "Welcome Henil!" });
+      const res = NextResponse.json({ ok: 1 });
       res.headers.set("set-cookie", createSessionCookie());
       return res;
     }
 
     record.count += 1;
-    if (record.count >= 8) {
+    if (record.count >= 5) {
       record.lockedUntil = now + 15 * 60 * 1000;
       attempts.set(ip, record);
-      return NextResponse.json(
-        { error: "Too many failed attempts. Locked for 15 minutes." },
-        { status: 429 }
-      );
+      return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
     }
 
     attempts.set(ip, record);
-    const remaining = Math.max(1, 8 - record.count);
-    return NextResponse.json(
-      {
-        error: `Incorrect passcode. (${remaining} attempt${remaining === 1 ? "" : "s"} left)`,
-        remaining,
-      },
-      { status: 401 }
-    );
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return NextResponse.json({ error: "Incorrect passcode." }, { status: 401 });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Authentication error";
     return NextResponse.json({ error: message }, { status: 500 });
