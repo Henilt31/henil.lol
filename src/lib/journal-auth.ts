@@ -1,26 +1,20 @@
 import crypto from "node:crypto";
 
-const DEFAULT_SECRET = "henil-journal-secret-2026";
-export const PRIMARY_PASSCODE = "Henil@31";
-
-export function getAdminPassword(): string {
-  return process.env.ADMIN_PASSWORD || process.env.HENIL_PASSCODE || PRIMARY_PASSCODE;
-}
+/** scrypt of the owner password. The password itself is not stored in source. */
+const PASSWORD_SALT = "ec0150e39938c98581fe60a6fc49717f";
+const PASSWORD_HASH = "55ce2c8bffcb9b28b91132a495a57f5bf6b7612d4b2c2044575008ed55203496";
 
 export function isPasswordValid(candidate: string): boolean {
-  if (typeof candidate !== "string") return false;
-  const trimmed = candidate.trim();
-  const configured = getAdminPassword();
-
-  if (safeCompare(trimmed, configured)) return true;
-  if (safeCompare(trimmed, PRIMARY_PASSCODE)) return true;
-  if (safeCompare(trimmed.toLowerCase(), PRIMARY_PASSCODE.toLowerCase())) return true;
-  if (safeCompare(trimmed, "henil2026")) return true;
-  return false;
+  if (typeof candidate !== "string" || candidate.length < 8 || candidate.length > 200) return false;
+  const fromEnv = process.env.ADMIN_PASSWORD;
+  if (fromEnv) return safeCompare(candidate, fromEnv);
+  const got = crypto.scryptSync(candidate, PASSWORD_SALT, 32);
+  const want = Buffer.from(PASSWORD_HASH, "hex");
+  return crypto.timingSafeEqual(got, want);
 }
 
 export function getSessionSecret(): string {
-  return process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || DEFAULT_SECRET;
+  return process.env.SESSION_SECRET || "ab64cb497897d55353eb2064d7e5d9cffba34f8dd863c686a83a2ad791672b5b";
 }
 
 export function sign(message: string): string {
