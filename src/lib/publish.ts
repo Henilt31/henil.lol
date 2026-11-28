@@ -13,8 +13,8 @@ function repoPath(rel: string): string {
 
 function localPath(rel: string): string {
   const clean = repoPath(rel);
-  const full = path.resolve(process.cwd(), ...clean.split("/"));
-  const root = path.resolve(process.cwd());
+  const full = path.resolve(/*turbopackIgnore: true*/ process.cwd(), ...clean.split("/"));
+  const root = path.resolve(/*turbopackIgnore: true*/ process.cwd());
   if (full !== root && !full.startsWith(root + path.sep)) {
     throw new Error("That file is outside the notebook.");
   }
