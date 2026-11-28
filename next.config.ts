@@ -18,13 +18,22 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.resolve(process.cwd()) },
   outputFileTracingRoot: path.resolve(process.cwd()),
   images: {
-    formats: ["image/avif", "image/webp"],
-    // Journal photographs live in /public/images by default (local, optimized).
-    // Add remote hosts here if you later serve images from Supabase Storage:
-    // remotePatterns: [{ protocol: "https", hostname: "*.supabase.co" }],
+    // Photographs are already small webp/png files in /public. Skipping the
+    // optimizer keeps them on the CDN — the optimizer was hanging and leaving
+    // photos stuck on the blur placeholder, which also blocked scripts.
+    unoptimized: true,
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      {
+        source: "/images/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          ...securityHeaders,
+        ],
+      },
+      { source: "/:path*", headers: securityHeaders },
+    ];
   },
 };
 
