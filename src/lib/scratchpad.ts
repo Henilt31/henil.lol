@@ -1,8 +1,8 @@
-/**
- * The scratchpad — small thoughts, one-liners, links, fragments.
- * Add entries to the top of the array. Newest first.
- * This is intentionally a plain data file so it stays trivial to edit.
- */
+import fs from "node:fs";
+import path from "node:path";
+
+/** Small thoughts. The owner room writes content/scratchpad.json; this array is the fallback. */
+
 export type Scratch = {
   id: string;
   date: string; // ISO
@@ -11,7 +11,7 @@ export type Scratch = {
   image?: { src: string; alt: string };
 };
 
-export const scratchpad: Scratch[] = [
+const fallback: Scratch[] = [
   {
     id: "s-001",
     date: "2026-10-10",
@@ -19,3 +19,15 @@ export const scratchpad: Scratch[] = [
     image: { src: "/images/dubai-atlantis-night.webp", alt: "atlantis, from the water" },
   },
 ];
+
+export function getScratchpad(): Scratch[] {
+  try {
+    const file = path.join(process.cwd(), "content", "scratchpad.json");
+    if (!fs.existsSync(file)) return fallback;
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Scratch[];
+    if (!Array.isArray(parsed)) return fallback;
+    return parsed;
+  } catch {
+    return fallback;
+  }
+}

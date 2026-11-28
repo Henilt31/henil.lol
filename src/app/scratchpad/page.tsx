@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { scratchpad } from "@/lib/scratchpad";
+import { getScratchpad } from "@/lib/scratchpad";
 import { ScratchpadList } from "@/components/scratchpad-list";
 import { PageTransition } from "@/components/ui/page-transition";
 
@@ -19,7 +19,7 @@ export default function ScratchpadPage() {
         </p>
       </header>
 
-      {scratchpad.length === 0 ? (
+      {getScratchpad().length === 0 ? (
         <div className="rounded-lg border border-dashed border-border-strong py-20 text-center">
           <p className="font-hand text-3xl text-fg">nothing scribbled yet.</p>
           <p className="meta mt-2 normal-case text-muted">the margins are quiet for now.</p>

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { scratchpad } from "@/lib/scratchpad";
+import { getScratchpad } from "@/lib/scratchpad";
 import { formatDate } from "@/lib/utils";
 import { blurMap } from "@/lib/blur-map";
 import { ExternalLink } from "./ui/external-link";
@@ -8,7 +8,7 @@ import { Reveal } from "./ui/reveal";
 export function ScratchpadList() {
   return (
     <ul className="space-y-8">
-      {scratchpad.map((item, i) => (
+      {getScratchpad().map((item, i) => (
         <li key={item.id}>
           <Reveal delay={i * 0.02}>
             <article className="grid grid-cols-[1.25rem_1fr] gap-x-3">
