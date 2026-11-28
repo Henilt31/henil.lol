@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { site } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
+import { OwnerState } from "@/components/owner/owner-state";
 import { SiteFooter } from "@/components/site-footer";
 import { Lightbox } from "@/components/ui/lightbox";
 import { Analytics } from "@/components/analytics";
@@ -79,13 +80,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           skip to content
         </a>
-        <div id="top" className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-8">
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-        </div>
+        <OwnerState>
+          <div id="top" className="mx-auto flex min-h-dvh max-w-3xl flex-col px-5 sm:px-8">
+            <SiteHeader />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
+        </OwnerState>
         <Lightbox />
         <Analytics />
       </body>

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { PostMeta } from "@/lib/content";
 import { pad } from "@/lib/utils";
+import { EditLink } from "@/components/owner/owner-state";
 
 /** A single archive entry — number, title, subtitle, meta, and a nudging arrow. */
-export function WritingCard({ post, index, owner = false }: { post: PostMeta; index: number; owner?: boolean }) {
+export function WritingCard({ post, index }: { post: PostMeta; index: number }) {
   return (
     <div className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 gap-y-1 border-b border-border/60 py-4">
     <Link
@@ -29,11 +30,7 @@ export function WritingCard({ post, index, owner = false }: { post: PostMeta; in
         ↗
       </span>
     </Link>
-    {owner && (
-      <Link href={`/write?note=${post.slug}`} className="col-start-2 pb-1 font-hand text-xl text-accent">
-        edit
-      </Link>
-    )}
+    <EditLink slug={post.slug} label="edit" />
     </div>
   );
 }

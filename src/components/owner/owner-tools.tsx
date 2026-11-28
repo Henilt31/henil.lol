@@ -1,9 +1,12 @@
-import Link from "next/link";
-import { currentOwner } from "@/lib/owner-session";
+"use client";
 
-/** Edit controls. Rendered only for the signed-in owner, on every visit. */
-export async function OwnerTools({ slug }: { slug?: string }) {
-  if (!(await currentOwner())) return null;
+import Link from "next/link";
+import { useOwner } from "./owner-state";
+
+/** Edit controls. They appear only after the owner session is confirmed. */
+export function OwnerTools({ slug }: { slug?: string }) {
+  const owner = useOwner();
+  if (!owner) return null;
 
   return (
     <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2 font-hand text-2xl">
