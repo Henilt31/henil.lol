@@ -2,128 +2,82 @@
 
 # cool shit ✳
 
-### a personal corner of the internet — *notes on building, learning & the space between*
+notes on technology, life, and the things worth keeping.
 
-A hand-crafted personal website and developer's notebook: writing, a scratchpad,
-and small moments worth remembering. Warm editorial design, a live illustrated
-greeting, and an MDX-powered journal — built to feel like paper, not a template.
+A personal site with the feel of a paper notebook: handwritten titles, a warm light theme, a charcoal dark theme, and an illustrated greeting that follows the visitor’s clock. Long notes live in writing. Small leftovers live on the scratchpad.
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![MDX](https://img.shields.io/badge/MDX-3-1B1F24?style=for-the-badge&logo=mdx&logoColor=white)](https://mdxjs.com/)
+[henillol-work.vercel.app](https://henillol-work.vercel.app)
 
-[![Turbopack](https://img.shields.io/badge/Turbopack-enabled-EF4444?style=flat-square&logo=turbopack&logoColor=white)](https://turbo.build/pack)
-[![Deployed on Vercel](https://img.shields.io/badge/Vercel-ready-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
-[![Node](https://img.shields.io/badge/Node-%E2%89%A520-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-![Status](https://img.shields.io/badge/status-actively_tinkered-brightgreen?style=flat-square)
-![Made with love](https://img.shields.io/badge/made_with-%E2%9D%A4-ff69b4?style=flat-square)
+[![Next.js](https://img.shields.io/badge/Next.js-16-111111?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-111111?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-111111?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-111111?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
 </div>
 
 ---
 
-## ✳ Overview
+## What this is
 
-`cool shit` is my personal website — part portfolio, part public lab notebook.
-It's a statically-generated Next.js app with a warm, editorial "paper" aesthetic:
-a handwritten display face, a soft grain texture, notebook rules, and an
-illustrated character in the hero that greets you by your own clock. Long-form
-posts live in **writing**, quick offcuts in the **scratchpad**, and everything
-is authored in MDX with a rich set of journal media components.
+Everyone can read the site. The homepage, the notebook, each note, and the scratchpad are prebuilt static pages, so they open without waiting on a server.
 
-- 🎨 **Editorial, notebook-inspired design** — warm paper light theme + charcoal dark theme, not a plain inversion.
-- 🕒 **Live illustrated greeting** — the hero character says *good morning / afternoon / evening / night* based on the visitor's local time (hydration-safe via `useSyncExternalStore`).
-- ✍️ **MDX journal** — write posts in Markdown with custom media components (full-bleed, notebook, polaroid, floated, duo, trio, gallery).
-- 🖼️ **Site-wide image lightbox** — click any image to zoom; close with a button, backdrop click, or `Escape`.
-- 🌗 **Flash-free theme switching** — theme is resolved before paint via an inline script; respects `prefers-color-scheme`.
-- ⚡ **Fully static & fast** — SSG for every route, local image optimization (AVIF/WebP) with blur placeholders.
-- 🔎 **SEO out of the box** — per-page metadata, generated OG images, `sitemap.xml`, `robots.txt`, and an RSS feed.
-- 🔐 **Sensible security headers** — HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and a locked-down `Permissions-Policy`.
+Writing, editing, and attaching pictures are private. Those controls stay off the page until the owner is signed in, and the sign-in screen is not linked from the public site.
 
-## 🧰 Tech Stack
+## Stack
 
-| Area | Choice |
+| | |
 | --- | --- |
-| Framework | [Next.js 16](https://nextjs.org/) (App Router, Turbopack, SSG) |
-| Language | [TypeScript](https://www.typescriptlang.org/) |
-| UI | [React 19](https://react.dev/) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com/) (CSS-first `@theme`) + CSS custom properties |
-| Content | [MDX](https://mdxjs.com/) via `@mdx-js/mdx`, `remark-gfm`, `rehype-slug`, `gray-matter` |
-| Fonts | `next/font` — Newsreader (serif), Caveat (hand), JetBrains Mono (mono) |
-| Images | `next/image` + [sharp](https://sharp.pixelplumbing.com/) for the local asset pipeline |
-| Deploy | [Vercel](https://vercel.com/) (or any Node host) |
+| App | Next.js 16, App Router, Turbopack |
+| UI | React 19, TypeScript, Tailwind CSS 4 |
+| Words | MDX, with remark-gfm and rehype-slug |
+| Type | Newsreader, Caveat, JetBrains Mono |
+| Pictures | WebP and PNG in `public/images`, served directly |
+| Host | Vercel |
 
-## 🚀 Getting Started
+## Run it locally
 
-**Prerequisites:** Node.js ≥ 20 and npm.
+You need Node.js 20 or newer.
 
 ```bash
-# 1. install dependencies
 npm install
-
-# 2. start the dev server (Turbopack)
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the site. Edit any
-file under `src/` and the page hot-reloads.
+Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
-# production build + local preview
 npm run build
 npm run start
 ```
 
-## 📜 Scripts
+Copy `env.example` to `.env.local` when you want owner sign-in or publishing from the writing room. `.env.local` stays on your machine.
 
-| Script | What it does |
+| Script | |
 | --- | --- |
-| `npm run dev` | Start the local dev server (Turbopack) |
-| `npm run build` | Production build (static export of all routes) |
-| `npm run start` | Serve the production build locally |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Type-check with `tsc --noEmit` |
-| `npm run gen:blur` | Regenerate tiny blur placeholders for every image in `public/images` |
-| `npm run gen:images` | Process source art into optimized WebP/PNG assets |
-| `npm run new:post` | Scaffold a new MDX post |
+| `npm run dev` | Local server with Turbopack |
+| `npm run build` | Production build |
+| `npm run start` | Serve that build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run new:post` | Start a new note |
+| `npm run gen:images` | Turn source art into WebP and PNG |
+| `npm run gen:blur` | Refresh the tiny blur placeholders |
 
-> The hero illustration is produced by `scripts/make-character.mjs`, which lifts
-> the drawing off its background (luminance key for light mode, colour-distance
-> key for the shaded dark version) so it sits cleanly on either theme.
-
-## 🗂️ Project Structure
+## Map
 
 ```text
-henil/
-├── content/writing/          # MDX posts (frontmatter + body)
-├── public/images/            # optimized journal & character images
-├── scripts/                  # image pipeline + post scaffolding
-│   ├── make-character.mjs    # builds the light/dark hero illustration
-│   ├── gen-blur.mjs          # generates blur placeholders
-│   ├── gen-images.mjs        # source → optimized WebP/PNG
-│   └── new-post.mjs          # scaffolds a new MDX post
-└── src/
-    ├── app/                  # App Router: routes, metadata, OG images
-    │   ├── page.tsx          # home (hero + writing + about)
-    │   ├── writing/          # blog index + [slug] post pages
-    │   ├── scratchpad/       # quick offcuts
-    │   ├── icon.tsx          # generated favicon
-    │   ├── opengraph-image.tsx
-    │   ├── sitemap.ts · robots.ts · rss.xml/
-    │   └── globals.css       # design tokens + base styles
-    ├── components/
-    │   ├── journal/media.tsx # MDX image components (Frame, Polaroid, …)
-    │   ├── ui/lightbox.tsx   # site-wide image zoom
-    │   ├── hero-character.tsx · daily-thought.tsx
-    │   └── writing/          # featured note, archive, cards
-    └── lib/                  # site config, content loader, helpers
+content/writing/       notes, as MDX
+content/scratchpad.json
+public/images/         photographs and the hero drawing
+scripts/               image pipeline and the new-note helper
+src/app/               pages, sitemap, robots, RSS, Open Graph
+src/components/        header, journal pictures, lightbox
+src/lib/site.ts        name, nav, and the public URL
 ```
 
-## ✍️ Writing Content
+## A new note
 
-Posts are MDX files in `content/writing/`. Frontmatter drives the metadata:
+Add a file in `content/writing/`. The frontmatter is the card and the page title:
 
 ```yaml
 ---
@@ -133,46 +87,48 @@ date: 2026-09-27
 category: notes
 tags: [meta, notes]
 excerpt: A short note on why this place exists.
-cover: /images/random-bullshit.webp
-coverAlt: Descriptive alt text for the cover.
+cover: /images/welcome-desk.webp
+coverAlt: A desk by a window.
 featured: false
+draft: false
 ---
 ```
 
-Inside the body you can drop in journal media components, e.g.:
+In the body, the journal components are available as MDX tags:
 
 ```mdx
-<Inline src="/images/random-bullshit.webp" alt="…" ratio="16/9" caption="…" />
-<Polaroid src="/images/dubai-burj-dawn.webp" alt="…" rotate={2} caption="…" />
+<Inline src="/images/welcome-desk.webp" alt="A desk by a window." ratio="16/9" />
+<Polaroid src="/images/dubai-burj-dawn.webp" alt="Burj Khalifa at dawn." caption="from the notebook" />
 ```
 
-Every image is automatically zoomable via the site-wide lightbox.
+`FullBleed`, `Notebook`, `Float`, `Duo`, `Trio`, and `Gallery` sit next to those. Clicking a picture opens it. Escape, the backdrop, or Close puts it away.
 
-## ⚙️ Configuration
+Drafts stay out of the public index. Set `draft: true` and they are only visible to the signed-in owner.
 
-- **Site metadata** lives in [`src/lib/site.ts`](src/lib/site.ts) — name, wordmark, tagline, description, nav, and social links.
-- **Production URL** is read from `NEXT_PUBLIC_SITE_URL` (defaults to `https://henil.lol`).
-- **Theme tokens** (light + dark palettes) live at the top of [`src/app/globals.css`](src/app/globals.css).
-- **Security headers** are configured in [`next.config.ts`](next.config.ts).
+## Theme, pictures, and the public URL
 
-## ☁️ Deployment
+The theme is chosen before the page paints, from a saved choice or from the system setting. The button in the header flips it and remembers.
 
-Optimized for [Vercel](https://vercel.com/): push the repo, import the project,
-set `NEXT_PUBLIC_SITE_URL`, and deploy. Because every route is statically
-generated, it also runs on any Node host via `npm run build && npm run start`.
+Photographs are already small files in `public/images`. The site serves those files directly, with a short blur while the real picture arrives, so a note does not wait on an image optimizer.
 
-## 📄 License & Credits
+Set `NEXT_PUBLIC_SITE_URL` to the public address. It is used for the sitemap, the RSS feed, and link previews. The palettes live at the top of `src/app/globals.css`. The name and the nav live in `src/lib/site.ts`.
 
-A personal project — the code is mine to share, but the writing, illustrations,
-and brand (**cool shit**) are personal content, not a template to re-publish
-as your own. Feel free to browse for ideas.
+## Owner
+
+The public pages never include the writing controls. After signing in, the owner lands on the homepage and can write a note, edit one, or attach a picture. A session lasts eight hours.
+
+On a host that cannot write to disk, publishing needs `GITHUB_TOKEN` so a save can commit the note and let the site rebuild. Create a fine-grained token for this repository with Contents read and write, and keep it in the host’s environment, not in the repo.
+
+## Deploy
+
+The production site is on Vercel. Import the repository, set the environment variables from `env.example`, and deploy. Public pages are static. The owner routes are the only ones that run on demand.
+
+## License
+
+The code is here to read. The writing, the drawings, and the name **cool shit** are personal, not a template to republish as your own.
 
 <div align="center">
 
-*built with care · Next.js + Tailwind + MDX*
+built slowly, on paper-colored pixels.
 
 </div>
-
-
-
-
