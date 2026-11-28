@@ -44,6 +44,7 @@ export function FeaturedNote({ post }: { post: PostMeta }) {
               src={photo}
               alt={post.coverAlt ?? ""}
               fill
+              priority
               sizes="240px"
               placeholder={blurMap[photo] ? "blur" : "empty"}
               blurDataURL={blurMap[photo]}
